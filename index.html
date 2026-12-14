@@ -5,20 +5,76 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Marangoni Effect</title>
 <style>
-  :root { --text-primary:#1f1f1f; --text-secondary:#5e5e5e; --bg:#ffffff; --link:#185FA5; }
-  @media (prefers-color-scheme: dark) { :root { --text-primary:#ececec; --text-secondary:#b3b3b3; --bg:#1e1e1e; --link:#85B7EB; } }
-  body { margin:0; padding:24px; background:var(--bg); color:var(--text-primary); font-family:system-ui, sans-serif; max-width:720px; line-height:1.6; }
-  h1 { font-size:22px; font-weight:500; margin:0 0 8px; }
-  a { color:var(--link); }
-  p { color:var(--text-secondary); }
+  :root {
+    --bg:#f6f5f2; --card:#ffffff; --text:#1d1d1f; --muted:#5f5f63; --border:#e3e1dc;
+    --wine:#A32D2D; --wine-soft:#FCEBEB; --steel:#185FA5; --steel-soft:#E6F1FB; --accent:#BA7517;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg:#141416; --card:#1e1e21; --text:#ececec; --muted:#a6a6ab; --border:#2e2e33;
+      --wine:#F09595; --wine-soft:#3a1d1d; --steel:#85B7EB; --steel-soft:#16283b; --accent:#EF9F27;
+    }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:system-ui, -apple-system, "Segoe UI", sans-serif; line-height:1.6; }
+  .wrap { max-width:1100px; margin:0 auto; padding:72px 32px 48px; }
+  .eyebrow { font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:var(--accent); font-weight:600; margin:0 0 12px; }
+  h1 { font-size:48px; line-height:1.1; font-weight:600; margin:0 0 20px; }
+  .lede { font-size:19px; color:var(--muted); max-width:720px; margin:0 0 28px; }
+  .rule { display:inline-flex; align-items:center; gap:12px; padding:14px 20px; border:1px solid var(--border); border-radius:12px; background:var(--card); font-size:16px; margin-bottom:56px; }
+  .rule b { font-weight:600; }
+  .arrow { font-size:20px; color:var(--accent); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:24px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:32px; display:flex; flex-direction:column; }
+  .tag { align-self:flex-start; font-size:12px; font-weight:600; padding:4px 10px; border-radius:999px; margin-bottom:16px; }
+  .wine .tag { background:var(--wine-soft); color:var(--wine); }
+  .steel .tag { background:var(--steel-soft); color:var(--steel); }
+  .card h2 { font-size:24px; font-weight:600; margin:0 0 10px; }
+  .card p { color:var(--muted); margin:0 0 20px; }
+  .card ul { color:var(--muted); margin:0 0 28px; padding-left:20px; }
+  .card li { margin-bottom:6px; }
+  .btn { margin-top:auto; align-self:flex-start; display:inline-flex; align-items:center; gap:8px; padding:12px 22px; border-radius:10px; font-size:15px; font-weight:600; text-decoration:none; color:#fff; transition:transform .15s, opacity .15s; }
+  .btn:hover { transform:translateY(-1px); opacity:.92; }
+  .wine .btn { background:#A32D2D; }
+  .steel .btn { background:#185FA5; }
+  footer { margin-top:56px; padding-top:24px; border-top:1px solid var(--border); font-size:14px; color:var(--muted); }
+  @media (max-width:600px) { h1 { font-size:34px; } .wrap { padding:40px 20px; } }
 </style>
 </head>
 <body>
-<h1>The Marangoni Effect</h1>
-<p>Liquid at a surface flows from regions of low surface energy (γ) toward regions of high surface energy. Two animated examples from MSE 3001, §16.3.2:</p>
-<ul>
-  <li><a href="tears-of-wine-marangoni.html">Tears of wine</a>: ethanol evaporates from the film on the glass, raising its γ and pulling wine up the wall.</li>
-  <li><a href="sulfur-steel-weld-pool.html">Sulfur in steel weld pools</a>: low vs high sulfur reverses the surface flow, giving wide-shallow vs deep-narrow welds.</li>
-</ul>
+<main class="wrap">
+  <p class="eyebrow">MSE 3001 · Applied Chemical Thermodynamics · §16.3.2</p>
+  <h1>The Marangoni Effect</h1>
+  <p class="lede">When the surface energy of a liquid varies from place to place, the surface pulls itself toward the regions where it is strongest, dragging liquid along with it. Two animated examples show this in action.</p>
+  <div class="rule"><span>Low surface energy (γ)</span><span class="arrow">→</span><b>High surface energy (γ)</b></div>
+
+  <section class="grid">
+    <article class="card wine">
+      <span class="tag">Composition-driven</span>
+      <h2>Tears of wine</h2>
+      <p>Why wine climbs the inside of a glass and runs back down in droplets.</p>
+      <ul>
+        <li>Ethanol lowers γ and segregates to the surface</li>
+        <li>It evaporates from the thin film on the glass wall</li>
+        <li>The water-rich film has higher γ and pulls wine upward</li>
+      </ul>
+      <a class="btn" href="tears-of-wine-marangoni.html">Open animation →</a>
+    </article>
+
+    <article class="card steel">
+      <span class="tag">Temperature-driven</span>
+      <h2>Sulfur in steel weld pools</h2>
+      <p>Why a little sulfur changes the shape of a laser weld.</p>
+      <ul>
+        <li>Low S: γ falls with temperature → outward surface flow</li>
+        <li>High S: γ rises with temperature → inward surface flow</li>
+        <li>Result: wide, shallow vs. deep, narrow weld pools</li>
+      </ul>
+      <a class="btn" href="sulfur-steel-weld-pool.html">Open animation →</a>
+    </article>
+  </section>
+
+  <footer>Simple canvas animations made as study aids. Open in any modern browser; no dependencies.</footer>
+</main>
 </body>
 </html>
