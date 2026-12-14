@@ -5,27 +5,48 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Marangoni convection in weld pools: low vs high sulfur steel</title>
 <style>
-  :root { --text-primary:#1f1f1f; --text-secondary:#5e5e5e; --bg:#ffffff; }
-  @media (prefers-color-scheme: dark) { :root { --text-primary:#ececec; --text-secondary:#b3b3b3; --bg:#1e1e1e; } }
-  body { margin:0; padding:24px; background:var(--bg); color:var(--text-primary); font-family:system-ui, sans-serif; max-width:720px; }
-  h1 { font-size:20px; font-weight:500; margin:0 0 4px; }
-  p.sub { margin:0 0 16px; color:var(--text-secondary); font-size:14px; }
-  .cols { display:grid; grid-template-columns:1fr 1fr; gap:16px; font-size:13px; color:var(--text-secondary); line-height:1.5; margin-top:6px; }
-  .cols b { font-weight:500; color:var(--text-primary); }
+  :root { --bg:#f6f5f2; --card:#ffffff; --text:#1d1d1f; --muted:#5f5f63; --border:#e3e1dc; --accent:#BA7517; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#141416; --card:#1e1e21; --text:#ececec; --muted:#a6a6ab; --border:#2e2e33; --accent:#EF9F27; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:system-ui, -apple-system, "Segoe UI", sans-serif; line-height:1.6; }
+  .wrap { max-width:1000px; margin:0 auto; padding:40px 32px 56px; }
+  .back { display:inline-flex; align-items:center; gap:6px; font-size:14px; font-weight:600; color:var(--muted); text-decoration:none; padding:8px 14px; border:1px solid var(--border); border-radius:10px; background:var(--card); margin-bottom:28px; }
+  .back:hover { color:var(--text); }
+  .eyebrow { font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:var(--accent); font-weight:600; margin:0 0 8px; }
+  h1 { font-size:36px; line-height:1.15; font-weight:600; margin:0 0 10px; }
+  p.sub { margin:0 0 24px; color:var(--muted); font-size:17px; }
+  .stage { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:28px; }
+  canvas { display:block; width:100%; height:auto; }
+  #cap { font-size:16px; color:var(--text); min-height:52px; margin-top:16px; padding:14px 18px; border-left:3px solid var(--accent); background:var(--bg); border-radius:0; }
+  .controls { display:flex; gap:10px; margin-top:16px; }
+  button { font:inherit; font-size:15px; font-weight:600; padding:10px 20px; border-radius:10px; border:1px solid var(--border); background:var(--card); color:var(--text); cursor:pointer; }
+  button:hover { border-color:var(--muted); }
+  .cols { display:grid; grid-template-columns:1fr 1fr; gap:20px; font-size:15px; color:var(--muted); line-height:1.55; margin-top:20px; }
+  .cols div { padding:14px 18px; background:var(--bg); border-radius:10px; }
+  .cols b { font-weight:600; color:var(--text); }
+  .rule { font-size:15px; color:var(--muted); margin:16px 0 0; }
+  @media (max-width:640px) { .cols { grid-template-columns:1fr; } h1 { font-size:28px; } .wrap { padding:24px 16px; } .stage { padding:16px; } }
 </style>
 </head>
 <body>
-<h1>Marangoni convection in weld pools</h1>
-<p class="sub">Laser-heated molten stainless steel. Gray = steel, amber = sulfur. MSE 3001, §16.3.2 (pp. 519–521, Figs 16.9–16.11).</p>
-<canvas id="w" width="640" height="300" style="width:100%;height:auto"></canvas>
+<main class="wrap">
+<a class="back" href="index.html">← All animations</a>
+<p class="eyebrow">MSE 3001 · §16.3.2 · pp. 519–521, Figs 16.9–16.11</p>
+<h1>Sulfur in steel weld pools</h1>
+<p class="sub">Laser-heated molten stainless steel. Gray = steel, amber = sulfur.</p>
+<div class="stage">
+<canvas id="w" width="640" height="300"></canvas>
 <div class="cols">
 <div><b>Low S:</b> γ falls with T, so the hot center has the lowest γ. The surface is pulled outward toward the cooler, higher-γ edges, which spreads heat sideways → wide, shallow pool.</div>
 <div><b>High S:</b> S segregates to the surface and lowers γ, but heat drives it back into the bulk at the hot center, so γ is highest there. The surface is pulled inward and plunges down the middle → deep, narrow pool.</div>
 </div>
-<p style="font-size:13px;color:var(--text-secondary);margin:8px 0 0">Rule: the surface always flows from low γ toward high γ (Marangoni).</p>
+<p class="rule">Rule: the surface always flows from low γ toward high γ (Marangoni).</p>
+</div>
+</main>
 <script>
-const c=document.getElementById('w'),g=c.getContext('2d');
-const ink=getComputedStyle(document.documentElement).getPropertyValue('--text-secondary').trim()||'#888';
+const DPR=window.devicePixelRatio||1;function hidpi(cv,w,h){cv.width=w*DPR;cv.height=h*DPR;cv.getContext('2d').setTransform(DPR,0,0,DPR,0,0);}
+const c=document.getElementById('w');hidpi(c,640,300);const g=c.getContext('2d');
+const ink=getComputedStyle(document.documentElement).getPropertyValue('--muted').trim()||'#888';
 const S=110,STEEL='#8a8a8a',SUL='#EF9F27';
 const pools=[{cx:160,rx:125,ry:55,dir:-1,lx:62,ly:25,rrx:50,rry:20},{cx:480,rx:85,ry:135,dir:1,lx:38,ly:62,rrx:30,rry:55}];
 const tr=[];pools.forEach((p,i)=>{for(let s of [-1,1])for(let k=0;k<14;k++)tr.push({i,s,phi:k*Math.PI*2/14,spd:.018+Math.random()*.004});});

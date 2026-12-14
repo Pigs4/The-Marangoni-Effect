@@ -5,23 +5,45 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tears of wine: the Marangoni effect</title>
 <style>
-  :root { --text-primary:#1f1f1f; --text-secondary:#5e5e5e; --bg:#ffffff; }
-  @media (prefers-color-scheme: dark) { :root { --text-primary:#ececec; --text-secondary:#b3b3b3; --bg:#1e1e1e; } }
-  body { margin:0; padding:24px; background:var(--bg); color:var(--text-primary); font-family:system-ui, sans-serif; max-width:720px; }
-  h1 { font-size:20px; font-weight:500; margin:0 0 4px; }
-  p.sub { margin:0 0 16px; color:var(--text-secondary); font-size:14px; }
-  button { font:inherit; font-size:14px; padding:6px 14px; border-radius:8px; border:1px solid var(--text-secondary); background:transparent; color:var(--text-primary); cursor:pointer; }
+  :root { --bg:#f6f5f2; --card:#ffffff; --text:#1d1d1f; --muted:#5f5f63; --border:#e3e1dc; --accent:#BA7517; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#141416; --card:#1e1e21; --text:#ececec; --muted:#a6a6ab; --border:#2e2e33; --accent:#EF9F27; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:system-ui, -apple-system, "Segoe UI", sans-serif; line-height:1.6; }
+  .wrap { max-width:1000px; margin:0 auto; padding:40px 32px 56px; }
+  .back { display:inline-flex; align-items:center; gap:6px; font-size:14px; font-weight:600; color:var(--muted); text-decoration:none; padding:8px 14px; border:1px solid var(--border); border-radius:10px; background:var(--card); margin-bottom:28px; }
+  .back:hover { color:var(--text); }
+  .eyebrow { font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:var(--accent); font-weight:600; margin:0 0 8px; }
+  h1 { font-size:36px; line-height:1.15; font-weight:600; margin:0 0 10px; }
+  p.sub { margin:0 0 24px; color:var(--muted); font-size:17px; }
+  .stage { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:28px; }
+  canvas { display:block; width:100%; height:auto; }
+  #cap { font-size:16px; color:var(--text); min-height:52px; margin-top:16px; padding:14px 18px; border-left:3px solid var(--accent); background:var(--bg); border-radius:0; }
+  .controls { display:flex; gap:10px; margin-top:16px; }
+  button { font:inherit; font-size:15px; font-weight:600; padding:10px 20px; border-radius:10px; border:1px solid var(--border); background:var(--card); color:var(--text); cursor:pointer; }
+  button:hover { border-color:var(--muted); }
+  .cols { display:grid; grid-template-columns:1fr 1fr; gap:20px; font-size:15px; color:var(--muted); line-height:1.55; margin-top:20px; }
+  .cols div { padding:14px 18px; background:var(--bg); border-radius:10px; }
+  .cols b { font-weight:600; color:var(--text); }
+  .rule { font-size:15px; color:var(--muted); margin:16px 0 0; }
+  @media (max-width:640px) { .cols { grid-template-columns:1fr; } h1 { font-size:28px; } .wrap { padding:24px 16px; } .stage { padding:16px; } }
 </style>
 </head>
 <body>
-<h1>Tears of wine: the Marangoni effect</h1>
-<p class="sub">Cross-section of a wine glass. Red = ethanol, blue = water. MSE 3001, §16.3.2 (pp. 518–519).</p>
-<canvas id="c" width="640" height="380" style="width:100%;height:auto"></canvas>
-<div id="cap" style="font-size:14px;color:var(--text-secondary);min-height:44px;margin-top:6px"></div>
-<div style="display:flex;gap:8px;margin-top:8px"><button onclick="restart()">Restart</button><button id="pb" onclick="toggle()">Pause</button></div>
+<main class="wrap">
+<a class="back" href="index.html">← All animations</a>
+<p class="eyebrow">MSE 3001 · §16.3.2 · pp. 518–519</p>
+<h1>Tears of wine</h1>
+<p class="sub">Cross-section of a wine glass. Red = ethanol, blue = water.</p>
+<div class="stage">
+<canvas id="c" width="640" height="380"></canvas>
+<div id="cap"></div>
+<div class="controls"><button onclick="restart()">Restart</button><button id="pb" onclick="toggle()">Pause</button></div>
+</div>
+</main>
 <script>
-const cv=document.getElementById('c'),x=cv.getContext('2d');
-const ink=getComputedStyle(document.documentElement).getPropertyValue('--text-secondary').trim()||'#888';
+const DPR=window.devicePixelRatio||1;function hidpi(cv,w,h){cv.width=w*DPR;cv.height=h*DPR;cv.getContext('2d').setTransform(DPR,0,0,DPR,0,0);}
+const cv=document.getElementById('c');hidpi(cv,640,380);const x=cv.getContext('2d');
+const ink=getComputedStyle(document.documentElement).getPropertyValue('--muted').trim()||'#888';
 const R='#E24B4A',B='#378ADD',L=120,Rw=520,S=255,Bt=355,TOP=125,DUR=4500;
 const caps=['1. Start: ethanol (red) and water (blue), evenly mixed.','2. Ethanol is less polar, so it lowers γ and segregates to the surface. Some evaporates (red rising).','3. Swirl: wine coats the glass walls as a thin film.','4. The film is thin: its ethanol evaporates and is not replaced. The film turns water-rich, so its γ rises.','5. Marangoni: the high-γ film pulls the low-γ pool surface up the wall. Wine piles up at the top of the film.','6. The ridge gets heavy and falls back as droplets: tears of wine. The cycle repeats.'];
 let pool,film,vap,flow,drops,ridge,t0=performance.now(),paused=false,pt=0;
