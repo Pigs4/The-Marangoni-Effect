@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tears of wine: the Marangoni effect</title>
+<style>
+  :root { --text-primary:#1f1f1f; --text-secondary:#5e5e5e; --bg:#ffffff; }
+  @media (prefers-color-scheme: dark) { :root { --text-primary:#ececec; --text-secondary:#b3b3b3; --bg:#1e1e1e; } }
+  body { margin:0; padding:24px; background:var(--bg); color:var(--text-primary); font-family:system-ui, sans-serif; max-width:720px; }
+  h1 { font-size:20px; font-weight:500; margin:0 0 4px; }
+  p.sub { margin:0 0 16px; color:var(--text-secondary); font-size:14px; }
+  button { font:inherit; font-size:14px; padding:6px 14px; border-radius:8px; border:1px solid var(--text-secondary); background:transparent; color:var(--text-primary); cursor:pointer; }
+</style>
+</head>
+<body>
+<h1>Tears of wine: the Marangoni effect</h1>
+<p class="sub">Cross-section of a wine glass. Red = ethanol, blue = water. MSE 3001, §16.3.2 (pp. 518–519).</p>
+<canvas id="c" width="640" height="380" style="width:100%;height:auto"></canvas>
+<div id="cap" style="font-size:14px;color:var(--text-secondary);min-height:44px;margin-top:6px"></div>
+<div style="display:flex;gap:8px;margin-top:8px"><button onclick="restart()">Restart</button><button id="pb" onclick="toggle()">Pause</button></div>
+<script>
+const cv=document.getElementById('c'),x=cv.getContext('2d');
+const ink=getComputedStyle(document.documentElement).getPropertyValue('--text-secondary').trim()||'#888';
+const R='#E24B4A',B='#378ADD',L=120,Rw=520,S=255,Bt=355,TOP=125,DUR=4500;
+const caps=['1. Start: ethanol (red) and water (blue), evenly mixed.','2. Ethanol is less polar, so it lowers γ and segregates to the surface. Some evaporates (red rising).','3. Swirl: wine coats the glass walls as a thin film.','4. The film is thin: its ethanol evaporates and is not replaced. The film turns water-rich, so its γ rises.','5. Marangoni: the high-γ film pulls the low-γ pool surface up the wall. Wine piles up at the top of the film.','6. The ridge gets heavy and falls back as droplets: tears of wine. The cycle repeats.'];
+let pool,film,vap,flow,drops,ridge,t0=performance.now(),paused=false,pt=0;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function init(){pool=[];for(let i=0;i<150;i++){const r=Math.random()<.28,y=rnd(S+6,Bt-6);pool.push({x:rnd(L+10,Rw-10),y0:y,ty:(r&&Math.random()<.75)?rnd(S+4,S+12):y,c:r?R:B});}
+film=[];for(let s=0;s<2;s++)for(let i=0;i<22;i++)film.push({side:s,y:S-5-i*5.6,c:Math.random()<.3?R:B});
+vap=[];flow=[];drops=[];ridge=0;}
+init();
+const wx=s=>s?Rw-6:L+6;
+function dot(px,py,r,c){x.fillStyle=c;x.beginPath();x.arc(px,py,r,0,7);x.fill();}
+function draw(now){
+ if(!paused)pt=now-t0;
+ if(pt>6*DUR+1500){t0=now;pt=0;init();}
+ const ph=Math.min(5,Math.floor(pt/DUR)),f=(pt%DUR)/DUR;
+ x.clearRect(0,0,640,380);
+ x.strokeStyle=ink;x.lineWidth=2;x.beginPath();x.moveTo(L,60);x.lineTo(L,Bt+5);x.lineTo(Rw,Bt+5);x.lineTo(Rw,60);x.stroke();
+ x.globalAlpha=.18;x.fillStyle=B;x.fillRect(L+1,S,Rw-L-2,Bt+4-S);x.globalAlpha=1;
+ const seg=ph>=1?(ph==1?f:1):0;
+ pool.forEach(p=>dot(p.x,p.y0+(p.ty-p.y0)*seg,3.2,p.c));
+ if(ph>=1&&!paused&&Math.random()<.07)vap.push({x:rnd(L+20,Rw-20),y:S,a:1});
+ if(ph>=2){const h=ph==2?f:1;film.forEach(q=>{if(q.y<S-h*(S-TOP))return;
+  if(ph>=3&&!paused&&q.c===R&&Math.random()<.03){vap.push({x:wx(q.side)+(q.side?-8:8),y:q.y,a:1});q.c=B;}
+  dot(wx(q.side),q.y,2.6,q.c);});}
+ vap.forEach(v=>{if(!paused){v.y-=.6;v.a-=.006;}x.globalAlpha=Math.max(v.a,0);dot(v.x,v.y,2.4,R);});x.globalAlpha=1;vap=vap.filter(v=>v.a>0);
+ if(ph>=4){if(!paused&&Math.random()<.25)flow.push({side:Math.random()<.5?0:1,y:S,c:Math.random()<.5?R:B});
+  flow.forEach(q=>{if(!paused)q.y-=1.4;dot(wx(q.side)+(q.side?-5:5),q.y,2.6,q.c);});
+  const n=flow.filter(q=>q.y<=TOP).length;flow=flow.filter(q=>q.y>TOP);ridge=Math.min(ridge+n*.25,9);
+  [0,1].forEach(s=>dot(wx(s)+(s?-4:4),TOP,3+ridge,B));
+  x.fillStyle=ink;x.font='13px sans-serif';x.fillText('high γ',L+30,TOP+22);x.fillText('low γ',(L+Rw)/2-16,S-10);
+  x.strokeStyle=ink;x.lineWidth=1.2;[L+20,Rw-20].forEach(a=>{x.beginPath();x.moveTo(a,215);x.lineTo(a,162);x.lineTo(a-4,170);x.moveTo(a,162);x.lineTo(a+4,170);x.stroke();});}
+ if(ph>=5){if(!paused&&ridge>=8&&Math.random()<.05){[0,1].forEach(s=>drops.push({side:s,y:TOP}));ridge=2;}
+  drops.forEach(d=>{if(!paused)d.y+=1.8;x.fillStyle=B;x.beginPath();x.ellipse(wx(d.side)+(d.side?-5:5),d.y,5,7,0,0,7);x.fill();});drops=drops.filter(d=>d.y<S);}
+ document.getElementById('cap').textContent=caps[ph];
+ requestAnimationFrame(draw);}
+requestAnimationFrame(draw);
+function restart(){t0=performance.now();pt=0;init();}
+function toggle(){paused=!paused;if(!paused)t0=performance.now()-pt;document.getElementById('pb').textContent=paused?'Play':'Pause';}
+</script>
+</body>
+</html>

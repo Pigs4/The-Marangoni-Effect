@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marangoni convection in weld pools: low vs high sulfur steel</title>
+<style>
+  :root { --text-primary:#1f1f1f; --text-secondary:#5e5e5e; --bg:#ffffff; }
+  @media (prefers-color-scheme: dark) { :root { --text-primary:#ececec; --text-secondary:#b3b3b3; --bg:#1e1e1e; } }
+  body { margin:0; padding:24px; background:var(--bg); color:var(--text-primary); font-family:system-ui, sans-serif; max-width:720px; }
+  h1 { font-size:20px; font-weight:500; margin:0 0 4px; }
+  p.sub { margin:0 0 16px; color:var(--text-secondary); font-size:14px; }
+  .cols { display:grid; grid-template-columns:1fr 1fr; gap:16px; font-size:13px; color:var(--text-secondary); line-height:1.5; margin-top:6px; }
+  .cols b { font-weight:500; color:var(--text-primary); }
+</style>
+</head>
+<body>
+<h1>Marangoni convection in weld pools</h1>
+<p class="sub">Laser-heated molten stainless steel. Gray = steel, amber = sulfur. MSE 3001, §16.3.2 (pp. 519–521, Figs 16.9–16.11).</p>
+<canvas id="w" width="640" height="300" style="width:100%;height:auto"></canvas>
+<div class="cols">
+<div><b>Low S:</b> γ falls with T, so the hot center has the lowest γ. The surface is pulled outward toward the cooler, higher-γ edges, which spreads heat sideways → wide, shallow pool.</div>
+<div><b>High S:</b> S segregates to the surface and lowers γ, but heat drives it back into the bulk at the hot center, so γ is highest there. The surface is pulled inward and plunges down the middle → deep, narrow pool.</div>
+</div>
+<p style="font-size:13px;color:var(--text-secondary);margin:8px 0 0">Rule: the surface always flows from low γ toward high γ (Marangoni).</p>
+<script>
+const c=document.getElementById('w'),g=c.getContext('2d');
+const ink=getComputedStyle(document.documentElement).getPropertyValue('--text-secondary').trim()||'#888';
+const S=110,STEEL='#8a8a8a',SUL='#EF9F27';
+const pools=[{cx:160,rx:125,ry:55,dir:-1,lx:62,ly:25,rrx:50,rry:20},{cx:480,rx:85,ry:135,dir:1,lx:38,ly:62,rrx:30,rry:55}];
+const tr=[];pools.forEach((p,i)=>{for(let s of [-1,1])for(let k=0;k<14;k++)tr.push({i,s,phi:k*Math.PI*2/14,spd:.018+Math.random()*.004});});
+const sulL=[];for(let k=0;k<6;k++){const a=Math.random()*Math.PI,r=Math.random();sulL.push([160+Math.cos(a)*110*r,S+8+Math.sin(a)*40*r]);}
+const sulR=[];for(let x=402;x<=558;x+=9){if(Math.abs(x-480)<22)continue;sulR.push([x,S+4]);}
+for(let k=0;k<5;k++)sulR.push([480+(Math.random()-.5)*40,S+40+Math.random()*60]);
+function dot(x,y,r,col){g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,7);g.fill();}
+function arrow(x1,x2,y){g.strokeStyle=ink;g.lineWidth=1.3;g.beginPath();g.moveTo(x1,y);g.lineTo(x2,y);const d=Math.sign(x2-x1);g.lineTo(x2-6*d,y-4);g.moveTo(x2,y);g.lineTo(x2-6*d,y+4);g.stroke();}
+function frame(){
+ g.clearRect(0,0,640,300);
+ g.fillStyle=STEEL;g.globalAlpha=.15;g.fillRect(20,S,600,170);g.globalAlpha=1;
+ pools.forEach(p=>{g.fillStyle='#EF9F27';g.globalAlpha=.16;g.beginPath();g.ellipse(p.cx,S,p.rx,p.ry,0,0,Math.PI);g.fill();g.globalAlpha=.3;g.beginPath();g.arc(p.cx,S,26,0,Math.PI);g.fill();g.globalAlpha=1;
+  g.strokeStyle=ink;g.lineWidth=1;g.beginPath();g.moveTo(20,S);g.lineTo(620,S);g.stroke();
+  g.fillStyle='#E24B4A';g.globalAlpha=.6;g.beginPath();g.moveTo(p.cx-7,45);g.lineTo(p.cx+7,45);g.lineTo(p.cx,S);g.fill();g.globalAlpha=1;});
+ sulL.forEach(([x,y])=>dot(x,y,3,SUL));sulR.forEach(([x,y])=>dot(x,y,3,SUL));
+ tr.forEach(t=>{const p=pools[t.i];t.phi+=p.dir*t.spd;const x=p.cx+t.s*p.lx+t.s*p.rrx*Math.cos(t.phi),y=S+p.ly-p.rry*Math.sin(t.phi);dot(x,y,2.6,STEEL);});
+ arrow(140,95,S-12);arrow(180,225,S-12);arrow(410,452,S-12);arrow(550,508,S-12);
+ g.fillStyle=ink;g.font='13px sans-serif';g.textAlign='center';
+ g.fillText('Low sulfur',160,24);g.fillText('High sulfur',480,24);
+ g.fillText('laser (hot center)',160,40);g.fillText('laser (hot center)',480,40);
+ g.fillText('Wide, shallow pool',160,200);g.fillText('Deep, narrow pool',480,275);
+ requestAnimationFrame(frame);}
+frame();
+</script>
+</body>
+</html>
